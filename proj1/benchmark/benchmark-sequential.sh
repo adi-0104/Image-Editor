@@ -33,15 +33,14 @@ for dir in "${DIRS[@]}"; do
     best_Tp=9999
 
     for i in $(seq 1 $RUNS); do
-        # go run prints Tp=X.XX on first line, T on second line
+        # go run prints Tp=X.XXXX on first line, T on second line
         output=$(go run editor.go $dir)
         tp=$(echo "$output" | grep "Tp=" | sed 's/Tp=//')
         t=$(echo "$output" | grep -v "Tp=")
 
-        # keep best (lowest) T
-        best_T=$(echo -e "$best_T\n$t" | sort -n | head -1)
-        # keep best (lowest) Tp
-        best_Tp=$(echo -e "$best_Tp\n$tp" | sort -n | head -1)
+        # keep best (lowest) T and Tp using awk for float comparison
+        best_T=$(echo -e "$best_T\n$t" | awk 'NR==1{min=$1} $1<min{min=$1} END{print min}')
+        best_Tp=$(echo -e "$best_Tp\n$tp" | awk 'NR==1{min=$1} $1<min{min=$1} END{print min}')
     done
 
     echo "sequential,$dir,1,$best_T" >> $RESULTS

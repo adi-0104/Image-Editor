@@ -27,6 +27,6 @@ func RunSequential(config Config) {
 			processTask(t, dir)
 			tp += time.Since(start)
 		}
-		fmt.Printf("Tp=%.2f\n", tp.Seconds())
+		fmt.Printf("Tp=%.4f\n", tp.Seconds())
 	}
 }
