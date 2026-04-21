@@ -22,7 +22,7 @@ func main() {
 	}
 
 	//Performs a grayscale filtering effect on the image
-	pngImg.Grayscale()
+	pngImg.Grayscale(pngImg.Bounds.Min.Y, pngImg.Bounds.Max.Y)
 
 	//Saves the image to a new file
 	err = pngImg.Save("test_gray.png")

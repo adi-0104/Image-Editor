@@ -1,7 +1,6 @@
 package scheduler
 
 import (
-	"fmt"
 	"log"
 	"proj1/png"
 )
@@ -16,7 +15,6 @@ func processTask(t Task, dir string) {
 	// process task
 	inPath := "../data/in/" + dir + "/" + t.InPath
 	outPath := "../data/out/" + dir + "_" + t.OutPath
-	fmt.Println(outPath)
 	img, err := png.Load(inPath)
 	if err != nil {
 		log.Fatal(err)

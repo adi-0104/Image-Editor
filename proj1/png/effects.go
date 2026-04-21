@@ -12,7 +12,7 @@ func (img *Image) Grayscale(startY, endY int) {
 	// Bounds returns defines the dimensions of the image. Always
 	// use the bounds Min and Max fields to get out the width
 	// and height for the image
-	bounds := img.out.Bounds()
+	bounds := img.in.Bounds()
 	for y := startY; y < endY; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			//Returns the pixel (i.e., RGBA) value at a (x,y) position

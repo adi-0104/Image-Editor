@@ -1,5 +1,91 @@
 package scheduler
 
+import (
+	"encoding/json"
+	"log"
+	"os"
+	"proj1/png"
+	"strings"
+	"sync"
+)
+
+func processImageParallel(t Task, dir string, threadCount int) {
+	inPath := "../data/in/" + dir + "/" + t.InPath
+	img, err := png.Load(inPath)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for i, effect := range t.Effects {
+
+		// spawn threads
+		var wg sync.WaitGroup
+
+		for threadID := 0; threadID < threadCount; threadID++ {
+
+			wg.Add(1)
+			go func(id int) {
+				defer wg.Done()
+				// derive img height
+				bounds := img.Bounds
+				imgHeight := bounds.Max.Y - bounds.Min.Y
+
+				// chunk height for each thread
+				chunkSize := imgHeight / threadCount
+
+				// thread bounds
+				startY := bounds.Min.Y + id*chunkSize
+				endY := min(startY+chunkSize, bounds.Max.Y)
+
+				img.Apply(effect, startY, endY)
+
+			}(threadID)
+		}
+		wg.Wait()
+
+		// swap in and out img for multiple effects
+		if i < len(t.Effects)-1 {
+			img.Swap()
+		}
+	}
+
+	outPath := "../data/out/" + dir + "_" + t.OutPath
+	if err := img.Save(outPath); err != nil {
+		log.Fatal(err)
+	}
+}
+
 func RunParallelSlices(config Config) {
+	dirs := strings.Split(config.DataDirs, "+")
+	for _, dir := range dirs {
+		effectsFile, _ := os.Open("../data/effects.txt")
+		reader := json.NewDecoder(effectsFile)
+
+		// initialise queue
+		var q Queue
+
+		for reader.More() {
+			var t Task
+
+			if err := reader.Decode(&t); err != nil {
+				log.Fatal(err)
+			}
+			// populate queue sequentially
+			q.push(t)
+		}
+
+		// iterate over queue
+		for {
+			currTask, ok := q.pop()
+
+			if !ok {
+				break
+			}
+
+			// process image with multiple threads
+			processImageParallel(currTask, dir, config.ThreadCount)
+
+		}
+	}
 
 }
