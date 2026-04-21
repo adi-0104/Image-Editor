@@ -79,3 +79,9 @@ func (img *Image) Save(filePath string) error {
 func clamp(comp float64) uint16 {
 	return uint16(math.Min(65535, math.Max(0, comp)))
 }
+
+// for chaining img kernel 
+func (img *Image) Swap() {
+
+	img.in, img.out = img.out, img.in
+}
