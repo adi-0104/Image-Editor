@@ -7,13 +7,13 @@ import (
 )
 
 // Grayscale applies a grayscale filtering effect to the image
-func (img *Image) Grayscale() {
+func (img *Image) Grayscale(startY, endY int) {
 
 	// Bounds returns defines the dimensions of the image. Always
 	// use the bounds Min and Max fields to get out the width
 	// and height for the image
 	bounds := img.out.Bounds()
-	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+	for y := startY; y < endY; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			//Returns the pixel (i.e., RGBA) value at a (x,y) position
 			// Note: These get returned as int32 so based on the math you'll
@@ -32,6 +32,7 @@ func (img *Image) Grayscale() {
 	}
 }
 
+// kernels
 var (
 	sharpenKernel = [9]float64{0, -1, 0, -1, 5, -1, 0, -1, 0}
 	edgeKernel    = [9]float64{-1, -1, -1, -1, 8, -1, -1, -1, -1}
@@ -40,7 +41,7 @@ var (
 
 // convolve applies the given 3x3 kernel to img.in and writes results to img.out.
 // It only processes rows from startY to endY
-func (img *Image) convolve(kernel [9]float64, startY, endY int) {
+func (img *Image) Convolve(kernel [9]float64, startY, endY int) {
 	bounds := img.in.Bounds()
 	kDim := 3
 
@@ -71,16 +72,12 @@ func (img *Image) convolve(kernel [9]float64, startY, endY int) {
 	}
 }
 
-// effects
-func (img *Image) Sharpen() {
-	bounds := img.in.Bounds()
-	img.convolve(sharpenKernel, bounds.Min.Y, bounds.Max.Y)
-}
-func (img *Image) Edge() {
-	bounds := img.in.Bounds()
-	img.convolve(edgeKernel, bounds.Min.Y, bounds.Max.Y)
-}
-func (img *Image) Blur() {
-	bounds := img.in.Bounds()
-	img.convolve(blurKernel, bounds.Min.Y, bounds.Max.Y)
+// applies effects on image
+func (img *Image) Apply(effect string, startY, endY int) {
+    switch effect {
+    case "G": img.Grayscale(startY, endY)
+    case "S": img.Convolve(sharpenKernel, startY, endY)
+    case "E": img.Convolve(edgeKernel, startY, endY)
+    case "B": img.Convolve(blurKernel, startY, endY)
+    }
 }

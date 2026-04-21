@@ -2,7 +2,6 @@ package scheduler
 
 import (
 	"encoding/json"
-	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -20,7 +19,6 @@ func RunSequential(config Config) {
 			if err := reader.Decode(&t); err != nil {
 				log.Fatal(err)
 			}
-			fmt.Println(t)
 			processTask(t, dir)
 
 		}

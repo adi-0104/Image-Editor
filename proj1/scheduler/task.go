@@ -12,20 +12,6 @@ type Task struct {
 	Effects []string `json:"effects"`
 }
 
-// helper for applying effects on a task
-func applyEffect(img *png.Image, effect string) {
-	switch effect {
-	case "G":
-		img.Grayscale()
-	case "S":
-		img.Sharpen()
-	case "E":
-		img.Edge()
-	case "B":
-		img.Blur()
-	}
-}
-
 func processTask(t Task, dir string) {
 	// process task
 	inPath := "../data/in/" + dir + "/" + t.InPath
@@ -37,7 +23,8 @@ func processTask(t Task, dir string) {
 	}
 
 	for i, effect := range t.Effects {
-		applyEffect(img, effect)
+		// applyEffect(img, effect)
+		img.Apply(effect, img.Bounds.Min.Y, img.Bounds.Max.Y)
 		// swap in and out img for multiple effects
 		if i < len(t.Effects)-1 {
 			img.Swap()
