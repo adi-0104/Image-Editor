@@ -7,27 +7,20 @@ import (
 	"strings"
 	"sync"
 )
-// min helper
-func minInt(a, b int) int {
-    if a < b {
-        return a
-    }
-    return b
-}
 
 func worker(q *Queue, dir string, wg *sync.WaitGroup) {
-    defer wg.Done()
+	defer wg.Done()
 	// loop until q is empty
-    for {
+	for {
 		// TAS lock contention handled in pop
-        t, ok := q.pop()
-        // check if queue is empty 
+		t, ok := q.pop()
+		// check if queue is empty
 		if !ok {
-            return
-        }
+			return
+		}
 		// one thread works on one image at a time
-        processTask(t, dir)
-    }
+		processTask(t, dir)
+	}
 }
 
 func RunParallelFiles(config Config) {
@@ -35,6 +28,7 @@ func RunParallelFiles(config Config) {
 	dirs := strings.Split(config.DataDirs, "+")
 	for _, dir := range dirs {
 		effectsFile, _ := os.Open("../data/effects.txt")
+		defer effectsFile.Close()
 		reader := json.NewDecoder(effectsFile)
 
 		// initialise queue
@@ -50,7 +44,7 @@ func RunParallelFiles(config Config) {
 			q.push(t)
 		}
 		var wg sync.WaitGroup
-		
+
 		// no of threads - min(numthreads, numImages)
 		numThreads := minInt(config.ThreadCount, len(q.tasks))
 

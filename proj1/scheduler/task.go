@@ -6,8 +6,8 @@ import (
 )
 
 type Task struct {
-	InPath  string `json:"inPath"`
-	OutPath string `json:"outPath"`
+	InPath  string   `json:"inPath"`
+	OutPath string   `json:"outPath"`
 	Effects []string `json:"effects"`
 }
 
@@ -21,9 +21,7 @@ func processTask(t Task, dir string) {
 	}
 
 	for i, effect := range t.Effects {
-		// applyEffect(img, effect)
 		img.Apply(effect, img.Bounds.Min.Y, img.Bounds.Max.Y)
-		// swap in and out img for multiple effects
 		if i < len(t.Effects)-1 {
 			img.Swap()
 		}
