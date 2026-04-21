@@ -7,6 +7,13 @@ import (
 	"strings"
 	"sync"
 )
+// min helper
+func minInt(a, b int) int {
+    if a < b {
+        return a
+    }
+    return b
+}
 
 func worker(q *Queue, dir string, wg *sync.WaitGroup) {
     defer wg.Done()
@@ -45,7 +52,7 @@ func RunParallelFiles(config Config) {
 		var wg sync.WaitGroup
 		
 		// no of threads - min(numthreads, numImages)
-		numThreads := min(config.ThreadCount, len(q.tasks))
+		numThreads := minInt(config.ThreadCount, len(q.tasks))
 
 		for i := 0; i < numThreads; i++ {
 			wg.Add(1)
