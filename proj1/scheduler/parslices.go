@@ -40,7 +40,10 @@ func processImageParallel(t Task, dir string, threadCount int) time.Duration {
 
 				// thread bounds
 				startY := bounds.Min.Y + id*chunkSize
-				endY := minInt(startY+chunkSize, bounds.Max.Y)
+				endY := startY + chunkSize
+				if id == threadCount-1 {
+					endY = bounds.Max.Y
+				}
 
 				img.Apply(effect, startY, endY)
 
