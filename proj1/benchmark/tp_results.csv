@@ -1,0 +1,10 @@
+mode,datadir,T,Tp,unit
+sequential,small,,8.2745,s
+sequential,mixture,,34.4769,s
+sequential,big,,83.3013,s
+parfiles,small,8897,8897,ms
+parfiles,mixture,34324,34323,ms
+parfiles,big,83698,83698,ms
+parslices,small,8884,5536,ms
+parslices,mixture,34379,17783,ms
+parslices,big,83239,43235,ms
