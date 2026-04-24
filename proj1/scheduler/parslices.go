@@ -2,25 +2,30 @@ package scheduler
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"os"
 	"proj1/png"
 	"strings"
 	"sync"
+	"time"
 )
 
-func processImageParallel(t Task, dir string, threadCount int) {
+func processImageParallel(t Task, dir string, threadCount int) time.Duration {
 	inPath := "../data/in/" + dir + "/" + t.InPath
 	img, err := png.Load(inPath)
 	if err != nil {
 		log.Fatal(err)
 	}
 
+	var tpAccum time.Duration
+
 	for i, effect := range t.Effects {
 
 		// spawn threads
 		var wg sync.WaitGroup
 
+		tpStart := time.Now()
 		for threadID := 0; threadID < threadCount; threadID++ {
 
 			wg.Add(1)
@@ -42,6 +47,7 @@ func processImageParallel(t Task, dir string, threadCount int) {
 			}(threadID)
 		}
 		wg.Wait()
+		tpAccum += time.Since(tpStart)
 
 		// swap in and out img for multiple effects
 		if i < len(t.Effects)-1 {
@@ -53,9 +59,13 @@ func processImageParallel(t Task, dir string, threadCount int) {
 	if err := img.Save(outPath); err != nil {
 		log.Fatal(err)
 	}
+
+	return tpAccum
 }
 
 func RunParallelSlices(config Config) {
+	var tpTotal time.Duration
+	tStart := time.Now()
 	dirs := strings.Split(config.DataDirs, "+")
 	for _, dir := range dirs {
 		effectsFile, _ := os.Open("../data/effects.txt")
@@ -84,9 +94,10 @@ func RunParallelSlices(config Config) {
 			}
 
 			// process image with multiple threads
-			processImageParallel(currTask, dir, config.ThreadCount)
-
+			tpTotal += processImageParallel(currTask, dir, config.ThreadCount)
 		}
-	}
 
+	}
+	T := time.Since(tStart)
+	fmt.Printf("T=%d ms Tp=%d ms\n", T.Milliseconds(), tpTotal.Milliseconds())
 }

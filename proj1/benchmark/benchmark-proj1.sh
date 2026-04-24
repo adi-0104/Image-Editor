@@ -20,7 +20,7 @@ export PATH=$HOME/go/bin:$PATH
 
 THREADS=(2 4 6 8 12)
 DIRS=(small mixture big)
-RUNS=5
+RUNS=2
 RESULTS="/home/adii/parallel-prog/project-1-adi-0104/proj1/benchmark/results.csv"
 
 echo "mode,datadir,threads,time" > $RESULTS
@@ -29,8 +29,8 @@ echo "mode,datadir,threads,time" > $RESULTS
 for dir in "${DIRS[@]}"; do
     best=9999
     for i in $(seq 1 $RUNS); do
-        t=$(go run editor.go $dir)
-        best=$(echo -e "$best\n$t" | sort -n | head -1)
+        t=$(go run editor.go $dir | grep -E '^[0-9]+\.[0-9]+$')
+        best=$(echo -e "$best\n$t" | sort -g | head -1)
     done
     echo "sequential,$dir,1,$best" >> $RESULTS
 done
@@ -40,8 +40,8 @@ for dir in "${DIRS[@]}"; do
     for threads in "${THREADS[@]}"; do
         best=9999
         for i in $(seq 1 $RUNS); do
-            t=$(go run editor.go $dir parfiles $threads)
-            best=$(echo -e "$best\n$t" | sort -n | head -1)
+            t=$(go run editor.go $dir parfiles $threads | grep -E '^[0-9]+\.[0-9]+$')
+            best=$(echo -e "$best\n$t" | sort -g | head -1)
         done
         echo "parfiles,$dir,$threads,$best" >> $RESULTS
     done
@@ -52,8 +52,8 @@ for dir in "${DIRS[@]}"; do
     for threads in "${THREADS[@]}"; do
         best=9999
         for i in $(seq 1 $RUNS); do
-            t=$(go run editor.go $dir parslices $threads)
-            best=$(echo -e "$best\n$t" | sort -n | head -1)
+            t=$(go run editor.go $dir parslices $threads | grep -E '^[0-9]+\.[0-9]+$')
+            best=$(echo -e "$best\n$t" | sort -g | head -1)
         done
         echo "parslices,$dir,$threads,$best" >> $RESULTS
     done
