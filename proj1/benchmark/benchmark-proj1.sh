@@ -20,7 +20,7 @@ export PATH=$HOME/go/bin:$PATH
 
 THREADS=(2 4 6 8 12)
 DIRS=(small mixture big)
-RUNS=2
+RUNS=5
 RESULTS="/home/adii/parallel-prog/project-1-adi-0104/proj1/benchmark/results.csv"
 
 echo "mode,datadir,threads,time" > $RESULTS
